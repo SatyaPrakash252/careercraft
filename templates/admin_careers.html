@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin - Career Database{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">Career Database Management</h2>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Edit the career database in JSON format. Each career should have an array of required skills.</p>
+                    <p class="card-text text-muted">Example format: {"Career Name": ["skill1", "skill2", "skill3"]}</p>
+                    
+                    <form method="post" action="{{ url_for('admin_careers') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group mb-3">
+                            <label for="careers_json">Careers JSON:</label>
+                            <textarea class="form-control font-monospace" id="careers_json" name="careers_json" rows="20">{{ careers_json }}</textarea>
+                        </div>
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Warning:</strong> Ensure your JSON is valid before saving. Invalid JSON will be rejected.
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'layout.html' %}
+
+{% block title %}Skill Gap Analysis{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('suggestions') }}">Career Suggestions</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ career }} Gap Analysis</li>
+            </ol>
+        </nav>
+        
+        <h2>{{ career }} - Skill Gap Analysis</h2>
+        <p class="lead">You currently have a {{ match_percentage }}% match with this career path.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Skills You Have</h5>
+            </div>
+            <div class="card-body">
+                {% if matched_skills %}
+                    <ul class="list-group list-group-flush">
+                        {% for skill in matched_skills %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ skill }}
+                                <span class="badge bg-success rounded-pill"><i class="bi bi-check"></i></span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center">You don't have any matching skills yet.</p>
+                    <p class="text-center"><a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-primary">Update Your Skills</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Skills to Develop</h5>
+            </div>
+            <div class="card-body">
+                {% if missing_skills %}
+                    <div class="accordion" id="skillsAccordion">
+                        {% for skill in missing_skills %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ loop.index }}">
+                                    <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="collapse{{ loop.index }}">
+                                        {{ skill }}
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" aria-labelledby="heading{{ loop.index }}" data-bs-parent="#skillsAccordion">
+                                    <div class="accordion-body">
+                                        <h6>Learning Resources:</h6>
+                                        <ul class="list-group list-group-flush mb-3">
+                                            {% if skill in recommendations %}
+                                                {% for resource in recommendations[skill] %}
+                                                    <li class="list-group-item">{{ resource }}</li>
+                                                {% endfor %}
+                                            {% else %}
+                                                <li class="list-group-item">Search for {{ skill }} courses on platforms like Coursera, Udemy, or YouTube</li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success">
+                        <h4 class="alert-heading">Congratulations!</h4>
+                        <p>You already have all the skills needed for this career path!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Next Steps</h5>
+            </div>
+            <div class="card-body">
+                <p>To improve your match percentage for {{ career }}:</p>
+                <ol>
+                    {% if missing_skills %}
+                        <li>Focus on learning the missing skills, starting with the ones that interest you most</li>
+                        <li>Use the recommended resources to guide your learning journey</li>
+                        <li>Update your profile as you acquire new skills</li>
+                    {% else %}
+                        <li>Consider gaining more experience with your existing skills</li>
+                        <li>Look into specializations within this career path</li>
+                        <li>Explore related career paths that might leverage your skills</li>
+                    {% endif %}
+                </ol>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary me-md-2">Update Your Profile</a>
+                    <a href="{{ url_for('suggestions') }}" class="btn btn-primary">Back to Suggestions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'layout.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h2>Welcome, {{ session.username }}!</h2>
+        <p class="lead">Manage your skills and interests to get personalized career suggestions.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Your Profile</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="skills" class="form-label">Your Skills</label>
+                        <textarea class="form-control" id="skills" name="skills" rows="3" placeholder="Enter your skills separated by commas (e.g., python, javascript, project management)">{{ user.skills }}</textarea>
+                        <div class="form-text">List all your technical and soft skills</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="interests" class="form-label">Your Interests</label>
+                        <textarea class="form-control" id="interests" name="interests" rows="3" placeholder="Enter your interests separated by commas (e.g., data analysis, web development, design)">{{ user.interests }}</textarea>
+                        <div class="form-text">What areas are you interested in exploring?</div>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Quick Actions</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <button type="button" id="get-suggestions" class="btn btn-outline-primary">Get Career Suggestions</button>
+                    <p class="text-center mb-0">Based on your current skills and interests</p>
+                </div>
+            </div>
+            <script>
+                document.getElementById('get-suggestions').addEventListener('click', function() {
+                    // Create a hidden form to submit the current skills and interests
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '{{ url_for("suggestions") }}';
+                    
+                    // Get current values from the form
+                    const skillsInput = document.createElement('input');
+                    skillsInput.type = 'hidden';
+                    skillsInput.name = 'skills';
+                    skillsInput.value = document.getElementById('skills').value;
+                    form.appendChild(skillsInput);
+                    
+                    document.body.appendChild(form);
+                    form.submit();
+                });
+            </script>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Your Stats</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Skills:</strong> {{ user.skills.count(',') + 1 if user.skills else 0 }}</p>
+                <p><strong>Interests:</strong> {{ user.interests.count(',') + 1 if user.interests else 0 }}</p>
+                <p class="mb-0"><em>Add more skills to improve your career matches!</em></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
